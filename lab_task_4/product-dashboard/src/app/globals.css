@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+.dark {
+  --background: #181818;
+  --foreground: #ffffff;
+
+  --color-gray-800: #242424;
+  --color-gray-700: #303030;
+  --color-gray-600: #505050;
+  --color-gray-500: #808080;
+  --color-blue-300: #93bfff;
+}
+
+@theme inline {
+  --color-brand: #2563eb;
+  --color-brand-dark: #1e40af;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.productGrid {
+  @apply flex flex-wrap gap-5 p-5;
+}
+
+.productGrid > div {
+  @apply w-full md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)];
+}
+
+.dark .productGrid > div {
+  box-shadow: none;
+  border-radius: 3px;
+}
+
+@layer base {
+  a {
+    @apply text-brand dark:text-blue-300;
+  }
+}
+
+a:hover {
+  @apply underline opacity-80;
+}
