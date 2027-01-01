@@ -1,0 +1,21 @@
+import type { Product } from "@/types/product"
+import styles from "./ProductCard.module.css"
+import Link from "next/link"
+
+interface ProductObj {
+    product: Product,
+}
+
+export default function ProductCard({ product }: ProductObj) {
+    return (
+        <div className={styles.myCard}>
+            <p>Name: {product.name}</p>
+            <p>Category: {product.category}</p>
+            <p>Price: {product.price}</p>
+            <p>Stock: {product.stock}</p>
+            <p>Description: {product.description ?? "No description"}</p>
+            <p>Status: {product.isActive ? "Active" : "Inactive"}</p>
+            <Link href={"/products/" + product.id}>View details</Link>
+        </div>
+    )
+}
