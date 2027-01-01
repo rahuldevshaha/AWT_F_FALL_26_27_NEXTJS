@@ -1,6 +1,8 @@
-import { products } from "@/data/products"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import axios from "axios"
+import { Product } from "@/types/product"
+
+
 
 export default async function ProductDetails({ params }: {
     params: Promise<
@@ -10,27 +12,35 @@ export default async function ProductDetails({ params }: {
 }) {
     const { id } = await params
 
-    const product = products.find(p => p.id === Number(id))
+    try {
+        const response = await axios.get<{ data: Product }>("http://localhost:4000/products/" + id)
+        const product = response.data.data
 
-    if (!product) {
-        notFound()
+        return (
+            <>
+                <h1>Product Details</h1>
+
+                <p>ID: {product.id}</p>
+                <p>Name: {product.name}</p>
+                <p>Description: {product.description ?? "No description"}</p>
+                <p>Price: {product.price}</p>
+                <p>Stock: {product.stock}</p>
+                <p>Category: {product.category}</p>
+                <p>Status: {product.isActive ? "Active" : "Inactive"}</p>
+                <p>Created At: {product.createdAt}</p>
+                <p>Updated At: {product.updatedAt}</p>
+
+                <Link href={"/products"}>Back to products</Link>
+            </>
+        )
     }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            return (
+                <p>{error.response?.data?.message ?? "Failed to load product"}</p>
+            )
+        }
 
-    return (
-        <>
-            <h1>Product Details</h1>
-
-            <p>ID: {product.id}</p>
-            <p>Name: {product.name}</p>
-            <p>Description: {product.description ?? "No description"}</p>
-            <p>Price: {product.price}</p>
-            <p>Stock: {product.stock}</p>
-            <p>Category: {product.category}</p>
-            <p>Status: {product.isActive ? "Active" : "Inactive"}</p>
-            <p>Created At: {product.createdAt}</p>
-            <p>Updated At: {product.updatedAt}</p>
-
-            <Link href={"/products"}>Back to products</Link>
-        </>
-    )
+        return <p>Something went wrong</p>
+    }
 }

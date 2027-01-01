@@ -10,8 +10,11 @@ export default function ProductCard({ product }: ProductObj) {
     return (
         <div className={styles.myCard}>
             <p>Name: {product.name}</p>
-            <p>Category: {product.category}</p>
-            <p>Price: {product.price}</p>
+            <p>
+                Category: <Link href={"/products/category/" + encodeURIComponent(product.category)}>
+                {product.category}
+            </Link>
+            </p>            <p>Price: {product.price}</p>
             <p>Stock: {product.stock}</p>
             <p>Description: {product.description ?? "No description"}</p>
             <p>Status: {product.isActive ? "Active" : "Inactive"}</p>
