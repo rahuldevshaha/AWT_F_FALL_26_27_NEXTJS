@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Product } from "@/types/product"
 import ProductCard from "@/custom_components/ProductCard"
 import axios from "axios"
+import Link from "next/link";
 
 export default function Products() {
 
@@ -46,6 +47,8 @@ export default function Products() {
 
     return (
         <>
+            <Link href={"/products/new"} className="addProductBtn">Add Product</Link>
+
             <input type="text" placeholder="Search Products"
                    value={keyword}
                    onChange={(e) => {
