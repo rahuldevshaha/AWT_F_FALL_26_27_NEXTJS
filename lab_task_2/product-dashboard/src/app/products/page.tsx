@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Product } from "@/types/product"
 import ProductCard from "@/custom_components/ProductCard"
 import axios from "axios"
-import Link from "next/link";
+import Link from "next/link"
 
 export default function Products() {
 
@@ -12,6 +12,7 @@ export default function Products() {
     let [loading, setLoading] = useState<boolean>(true)
     let [error, setError] = useState<string>("")
     let [keyword, setKeyword] = useState<string>("")
+    let [message, setMessage] = useState<string>("")
 
     async function loadData(searchText: string) {
 
@@ -42,12 +43,46 @@ export default function Products() {
     }, [])
 
     function searchProducts() {
+        setMessage("")
         loadData(keyword)
+    }
+
+    async function deleteProduct(id: number) {
+
+        const confirmation = window.confirm(
+            "Are you sure you want to delete this product?"
+        )
+
+        if (confirmation == false) {
+            return
+        }
+
+        try {
+            const response = await axios.delete(
+                "http://localhost:4000/products/" + id
+            )
+
+            setProducts(previousProducts =>
+                previousProducts.filter(p => p.id !== id)
+            )
+
+            setMessage(response.data.message)
+        }
+        catch (error) {
+            if (axios.isAxiosError(error)) {
+                setMessage(error.response?.data?.message ?? "Failed to delete product")
+            }
+            else {
+                setMessage("Something went wrong")
+            }
+        }
     }
 
     return (
         <>
-            <Link href={"/products/new"} className="addProductBtn">Add Product</Link>
+            <Link href={"/products/new"} className="addProductBtn">
+                Add Product
+            </Link>
 
             <input type="text" placeholder="Search Products"
                    value={keyword}
@@ -60,6 +95,8 @@ export default function Products() {
                 Search
             </button>
 
+            <p>{message}</p>
+
             {
                 (loading == true) ? (
                     <p>Loading...</p>
@@ -70,8 +107,12 @@ export default function Products() {
                 ) : (
                     <div className="productGrid">
                         {
-                            products.map((p, index) => (
-                                <ProductCard key={index} product={p}></ProductCard>
+                            products.map((p) => (
+                                <ProductCard
+                                    key={p.id}
+                                    product={p}
+                                    deleteProduct={deleteProduct}
+                                ></ProductCard>
                             ))
                         }
                     </div>
