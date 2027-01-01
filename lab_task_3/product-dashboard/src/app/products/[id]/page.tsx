@@ -3,6 +3,7 @@ import axios from "axios"
 import { Product } from "@/types/product"
 import PriceStockForm from "@/custom_components/PriceStockForm"
 import ToggleActive from "@/custom_components/ToggleActive"
+import ErrorAlert from "@/custom_components/ErrorAlert"
 
 export default async function ProductDetails({ params }: {
     params: Promise<
@@ -48,10 +49,10 @@ export default async function ProductDetails({ params }: {
     catch (error) {
         if (axios.isAxiosError(error)) {
             return (
-                <p>{error.response?.data?.message ?? "Failed to load product"}</p>
+                <ErrorAlert message={error.response?.data?.message ?? "Failed to load product"}></ErrorAlert>
             )
         }
 
-        return <p>Something went wrong</p>
+        return <ErrorAlert message="Something went wrong"></ErrorAlert>
     }
 }

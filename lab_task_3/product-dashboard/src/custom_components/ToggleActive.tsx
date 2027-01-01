@@ -3,6 +3,8 @@
 import { useState } from "react"
 import type { Product } from "@/types/product"
 import axios from "axios"
+import Button from "./Button"
+import ErrorAlert from "./ErrorAlert"
 
 interface ToggleActiveProps {
     product: Product,
@@ -10,8 +12,8 @@ interface ToggleActiveProps {
 
 export default function ToggleActive({ product }: ToggleActiveProps) {
 
-    let [isActive, setIsActive] = useState<boolean>(product.isActive)
-    let [error, setError] = useState<string>("")
+    const [isActive, setIsActive] = useState<boolean>(product.isActive)
+    const [error, setError] = useState<string>("")
 
     async function toggleStatus() {
 
@@ -36,11 +38,25 @@ export default function ToggleActive({ product }: ToggleActiveProps) {
 
     return (
         <>
-            <p>Status: {isActive ? "Active" : "Inactive"}</p>
+            <p className="my-2">
+                Status:
+                {
+                    isActive ? (
+                        <span className="bg-green-200 text-green-800 dark:bg-green-900 dark:text-green-200 text-sm px-2  rounded-full ml-2">
+                            Active
+                        </span>
+                    ) : (
+                        <span className="inactive bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-gray-100 text-sm px-2 rounded-full ml-2">
+                            Inactive
+                        </span>
+                    )
+                }
+            </p>
 
-            <button onClick={toggleStatus}>Toggle Active</button>
+            <Button name="Toggle Active" variant="secondary"
+                    onClick={toggleStatus}></Button>
 
-            <p>{error}</p>
+            <ErrorAlert message={error}></ErrorAlert>
         </>
     )
 }

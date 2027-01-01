@@ -2,6 +2,7 @@ import axios from "axios"
 import Link from "next/link"
 import { Product } from "@/types/product"
 import ProductCard from "@/custom_components/ProductCard"
+import ErrorAlert from "@/custom_components/ErrorAlert"
 
 export default async function CategoryProducts({ params }: {
     params: Promise<
@@ -30,8 +31,8 @@ export default async function CategoryProducts({ params }: {
                     ) : (
                         <div className="productGrid">
                             {
-                                products.map((p, index) => (
-                                    <ProductCard key={index} product={p}></ProductCard>
+                                products.map((p) => (
+                                    <ProductCard key={p.id} product={p}></ProductCard>
                                 ))
                             }
                         </div>
@@ -42,9 +43,13 @@ export default async function CategoryProducts({ params }: {
             </>
         )
     }
-    catch {
-        return (
-            <p>Failed to load category products</p>
-        )
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            return (
+                <ErrorAlert message={error.response?.data?.message ?? "Failed to load category products"}></ErrorAlert>
+            )
+        }
+
+        return <ErrorAlert message="Something went wrong"></ErrorAlert>
     }
 }

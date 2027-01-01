@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react"
 import { Product } from "@/types/product"
 import ProductCard from "@/custom_components/ProductCard"
+import Button from "@/custom_components/Button"
+import ErrorAlert from "@/custom_components/ErrorAlert"
+import SkeletonCard from "@/custom_components/SkeletonCard"
 import axios from "axios"
 import Link from "next/link"
 
 export default function Products() {
 
-    let [products, setProducts] = useState<Product[]>([])
-    let [loading, setLoading] = useState<boolean>(true)
-    let [error, setError] = useState<string>("")
-    let [keyword, setKeyword] = useState<string>("")
-    let [message, setMessage] = useState<string>("")
+    const [products, setProducts] = useState<Product[]>([])
+    const [loading, setLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string>("")
+    const [keyword, setKeyword] = useState<string>("")
+    const [message, setMessage] = useState<string>("")
+    const [deleteError, setDeleteError] = useState<string>("")
 
     async function loadData(searchText: string) {
 
@@ -30,8 +34,13 @@ export default function Products() {
 
             setProducts(response.data.data)
         }
-        catch {
-            setError("Failed to load products")
+        catch (error) {
+            if (axios.isAxiosError(error)) {
+                setError(error.response?.data?.message ?? "Failed to load products")
+            }
+            else {
+                setError("Something went wrong")
+            }
         }
         finally {
             setLoading(false)
@@ -44,6 +53,7 @@ export default function Products() {
 
     function searchProducts() {
         setMessage("")
+        setDeleteError("")
         loadData(keyword)
     }
 
@@ -56,6 +66,9 @@ export default function Products() {
         if (confirmation == false) {
             return
         }
+
+        setMessage("")
+        setDeleteError("")
 
         try {
             const response = await axios.delete(
@@ -70,38 +83,56 @@ export default function Products() {
         }
         catch (error) {
             if (axios.isAxiosError(error)) {
-                setMessage(error.response?.data?.message ?? "Failed to delete product")
+                setDeleteError(error.response?.data?.message ?? "Failed to delete product")
             }
             else {
-                setMessage("Something went wrong")
+                setDeleteError("Something went wrong")
             }
         }
     }
 
     return (
         <>
-            <Link href={"/products/new"} className="addProductBtn">
-                Add Product
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 p-3">
 
-            <input type="text" placeholder="Search Products"
-                   value={keyword}
-                   onChange={(e) => {
-                       setKeyword(e.target.value)
-                   }}
-            />
+                <Link href={"/products/new"}
+                      className="text-brand dark:text-blue-300 font-bold hover:text-brand-dark dark:hover:text-blue-200">
+                    Add Product
+                </Link>
 
-            <button onClick={searchProducts} disabled={loading}>
-                Search
-            </button>
+                <label htmlFor="search"
+                       className="font-bold text-black dark:text-white">
+                    Search Product
+                </label>
 
-            <p>{message}</p>
+                <input
+                    className="border border-gray-400 dark:border-gray-500 rounded px-2 w-full sm:w-64 bg-white dark:bg-gray-800 text-black dark:text-white dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-blue-400"
+                    type="text"
+                    id="search"
+                    placeholder="Search Products"
+                    value={keyword}
+                    onChange={(e) => {
+                        setKeyword(e.target.value)
+                    }}
+                />
+
+                <Button name="Search" variant="primary"
+                        onClick={searchProducts}
+                        disabled={loading}></Button>
+
+            </div>
+
+            <p className="text-green-700 dark:text-green-400">
+                {message}
+            </p>
+
+            <ErrorAlert message={deleteError}></ErrorAlert>
 
             {
                 (loading == true) ? (
-                    <p>Loading...</p>
+                    <SkeletonCard></SkeletonCard>
                 ) : (error != "") ? (
-                    <p>{error}</p>
+                    <ErrorAlert message={error}></ErrorAlert>
                 ) : (products.length == 0) ? (
                     <p>No products yet</p>
                 ) : (

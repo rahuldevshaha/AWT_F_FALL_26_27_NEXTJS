@@ -4,6 +4,8 @@ import { useState } from "react"
 import type { Product } from "@/types/product"
 import axios from "axios"
 import { useRouter } from "next/navigation"
+import Button from "./Button"
+import ErrorAlert from "./ErrorAlert"
 
 type PriceStockData =
     {
@@ -17,17 +19,26 @@ interface PriceStockProps {
 
 export default function PriceStockForm({ product }: PriceStockProps) {
 
-    let router = useRouter()
-    let [message, setMessage] = useState<string>("")
+    const router = useRouter()
 
-    let [formData, setFormData] = useState<PriceStockData>(
+    const [message, setMessage] = useState<string>("")
+    const [error, setError] = useState<string>("")
+    const [submitted, setSubmitted] = useState<boolean>(false)
+
+    const [formData, setFormData] = useState<PriceStockData>(
         {
             price: String(product.price),
             stock: String(product.stock)
         }
     )
 
+    const inputStyle = "border rounded p-2 mb-3 w-full bg-white dark:bg-gray-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-blue-400 "
+
     async function updateProduct() {
+
+        setSubmitted(true)
+        setMessage("")
+        setError("")
 
         try {
             const data = {
@@ -49,60 +60,71 @@ export default function PriceStockForm({ product }: PriceStockProps) {
                 const errorMessage = error.response?.data?.message
 
                 if (Array.isArray(errorMessage)) {
-                    setMessage(errorMessage.join(", "))
+                    setError(errorMessage.join(", "))
                 }
                 else {
-                    setMessage(errorMessage ?? "Failed to update product")
+                    setError(errorMessage ?? "Failed to update product")
                 }
             }
             else {
-                setMessage("Something went wrong")
+                setError("Something went wrong")
             }
         }
     }
 
     return (
         <>
-            <form onSubmit={(e) => {
-                e.preventDefault()
-                updateProduct()
-            }}>
+            <form className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white p-4 my-4 max-w-sm rounded-md"
+                  onSubmit={(e) => {
+                      e.preventDefault()
+                      updateProduct()
+                  }}>
 
-                <label htmlFor="price">Price</label>
+                <label htmlFor="price" className="block font-bold mb-1">
+                    Price
+                </label>
 
-                <input type="number" id="price" step="any"
-                       required
-                       value={formData.price}
-                       onChange={(e) => {
-                           setFormData({
-                               ...formData,
-                               price: e.target.value
-                           })
-                       }}
+                <input
+                    className={inputStyle + (submitted && Number(formData.price) <= 0 ? "border-red-500" : "border-gray-400 dark:border-gray-500")}
+                    type="number" id="price" step="any"
+                    required
+                    value={formData.price}
+                    onInvalid={() => setSubmitted(true)}
+                    onChange={(e) => {
+                        setFormData({
+                            ...formData,
+                            price: e.target.value
+                        })
+                    }}
                 ></input>
 
-                <br></br>
+                <label htmlFor="stock" className="block font-bold mb-1">
+                    Stock
+                </label>
 
-                <label htmlFor="stock">Stock</label>
-
-                <input type="number" id="stock"
-                       required
-                       value={formData.stock}
-                       onChange={(e) => {
-                           setFormData({
-                               ...formData,
-                               stock: e.target.value
-                           })
-                       }}
+                <input
+                    className={inputStyle + (submitted && (formData.stock == "" || Number(formData.stock) < 0) ? "border-red-500" : "border-gray-400 dark:border-gray-500")}
+                    type="number" id="stock"
+                    required
+                    value={formData.stock}
+                    onInvalid={() => setSubmitted(true)}
+                    onChange={(e) => {
+                        setFormData({
+                            ...formData,
+                            stock: e.target.value
+                        })
+                    }}
                 ></input>
 
-                <br></br>
-
-                <button type="submit">Update</button>
+                <Button name="Update" variant="primary" type="submit"></Button>
 
             </form>
 
-            <p>{message}</p>
+            <p className="text-green-700 dark:text-green-400">
+                {message}
+            </p>
+
+            <ErrorAlert message={error}></ErrorAlert>
         </>
     )
 }

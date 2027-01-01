@@ -3,18 +3,20 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import ProductForm, { ProductFormData } from "@/custom_components/ProductForm"
+import ErrorAlert from "@/custom_components/ErrorAlert"
+import SkeletonCard from "@/custom_components/SkeletonCard"
 import { Product } from "@/types/product"
 import axios from "axios"
 
 export default function EditProduct() {
 
-    let params = useParams<{ id: string }>()
-    let router = useRouter()
+    const params = useParams<{ id: string }>()
+    const router = useRouter()
 
-    let [product, setProduct] = useState<Product | null>(null)
-    let [loading, setLoading] = useState<boolean>(true)
-    let [error, setError] = useState<string>("")
-    let [message, setMessage] = useState<string>("")
+    const [product, setProduct] = useState<Product | null>(null)
+    const [loading, setLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string>("")
+    const [message, setMessage] = useState<string>("")
 
     useEffect(() => {
 
@@ -45,6 +47,8 @@ export default function EditProduct() {
     }, [params.id])
 
     async function submit(data: ProductFormData) {
+
+        setMessage("")
 
         try {
             const updatedProduct = {
@@ -82,15 +86,15 @@ export default function EditProduct() {
     }
 
     if (loading) {
-        return <p>Loading...</p>
+        return <SkeletonCard></SkeletonCard>
     }
 
     if (error != "") {
-        return <p>{error}</p>
+        return <ErrorAlert message={error}></ErrorAlert>
     }
 
     if (!product) {
-        return <p>Product not found</p>
+        return <ErrorAlert message="Product not found"></ErrorAlert>
     }
 
     const initialData: ProductFormData = {
@@ -108,7 +112,7 @@ export default function EditProduct() {
 
             <ProductForm initialData={initialData} submit={submit}></ProductForm>
 
-            <p>{message}</p>
+            <ErrorAlert message={message}></ErrorAlert>
         </>
     )
 }

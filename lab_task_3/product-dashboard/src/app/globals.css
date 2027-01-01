@@ -1,29 +1,26 @@
 @import "tailwindcss";
 
-
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --border: lightgray;
-  --padding: 20px;
-  --radius: 10px;
-  --font-size: 16px;
-  --shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.dark {
+  --background: #181818;
+  --foreground: #ffffff;
+
+  --color-gray-800: #242424;
+  --color-gray-700: #303030;
+  --color-gray-600: #505050;
+  --color-gray-500: #808080;
+  --color-blue-300: #93bfff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: #2563eb;
+  --color-brand-dark: #1e40af;
 }
 
 body {
@@ -32,34 +29,25 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-
-nav {
-  display: flex;
-  gap: 20px;
-  padding: 20px;
-}
-
-.active {
-  color: lawngreen;
-  font-weight: bold;
-}
-
 .productGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 20px;
+  @apply flex flex-wrap gap-5 p-5;
 }
 
-.productGrid  div {
-  width: calc((100% - 40px) / 3);
-  margin: 0;
+.productGrid > div {
+  @apply w-full md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)];
 }
 
-input{
-  border: 2px solid blue;
+.dark .productGrid > div {
+  box-shadow: none;
+  border-radius: 3px;
 }
 
-.addProductBtn{
-  margin:0 20px ;
+@layer base {
+  a {
+    @apply text-brand dark:text-blue-300;
+  }
+}
+
+a:hover {
+  @apply underline opacity-80;
 }
