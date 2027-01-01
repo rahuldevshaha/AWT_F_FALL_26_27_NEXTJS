@@ -2,9 +2,13 @@
 
 
 
+
 .myCard {
-    border: 2px solid white;
-    padding: 20px;
-    border-radius: 10px;
+    border: 2px solid var(--border);
+    padding: var(--padding);
+    border-radius: var(--radius);
+    font-size: var(--font-size);
+    box-shadow: var(--shadow);
     margin: 30px;
+
 }
