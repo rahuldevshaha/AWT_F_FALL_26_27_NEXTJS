@@ -13,7 +13,10 @@ export default async function ProductDetails({ params }: {
     const { id } = await params
 
     try {
-        const response = await axios.get<{ data: Product }>("http://localhost:4000/products/" + id)
+        const response = await axios.get<{ data: Product }>(
+            "http://localhost:4000/products/" + id
+        )
+
         const product = response.data.data
 
         return (
@@ -26,15 +29,23 @@ export default async function ProductDetails({ params }: {
                 <p>Price: {product.price}</p>
                 <p>Stock: {product.stock}</p>
                 <p>Category: {product.category}</p>
+
                 <ToggleActive product={product}></ToggleActive>
+
                 <p>Created At: {product.createdAt}</p>
                 <p>Updated At: {product.updatedAt}</p>
-                <PriceStockForm product={product}></PriceStockForm>
-                <Link href={"/products"}>Back to products</Link>
 
+                <PriceStockForm product={product}></PriceStockForm>
+
+                <Link href={"/products/" + product.id + "/edit"}>Edit</Link>
+
+                <br></br>
+
+                <Link href={"/products"}>Back to products</Link>
             </>
         )
-    } catch (error) {
+    }
+    catch (error) {
         if (axios.isAxiosError(error)) {
             return (
                 <p>{error.response?.data?.message ?? "Failed to load product"}</p>
