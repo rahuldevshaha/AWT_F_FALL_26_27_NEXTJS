@@ -43,3 +43,15 @@ nav {
   color: lawngreen;
   font-weight: bold;
 }
+
+.productGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+
+.productGrid  div {
+  width: calc((100% - 40px) / 3);
+  margin: 0;
+}
